@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vision OCR v1 — Structured Extractor</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #1a233d;
+      --border: #2a3558;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(99, 102, 241, 0.16);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 26px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--panel-2);
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 14px;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.1);
+    }
+    .dropzone input { display: none; }
+    .preview-wrap {
+      display: none;
+      margin-bottom: 14px;
+      text-align: center;
+      background: #080c18;
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+    }
+    .preview-wrap img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+    .file-meta { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+    button.primary {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .pill.ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .pill.warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .pill.err { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .summary-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    pre {
+      background: #080c18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      max-height: 360px;
+      margin: 0;
+    }
+    .links a { color: #a5b4fc; text-decoration: none; font-size: 0.86rem; }
+    .links a:hover { text-decoration: underline; }
+    .copy-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Vision OCR v1 <span class="badge">Non-Agentic Pipeline</span></h1>
+        <div class="subtitle">Upload an invoice, receipt, or screenshot -> Structured JSON + Pydantic Audit</div>
+      </div>
+      <div class="links">
+        <a href="/docs" target="_blank">FastAPI Swagger Docs (/docs) &rarr;</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <form id="ocrForm">
+          <label for="fileInput">1. Upload Image (.png, .jpg, .webp)</label>
+          <div id="dropzone" class="dropzone">
+            <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.webp,.bmp" required />
+            <div><strong>Click to choose an image</strong> or drag &amp; drop here</div>
+            <div class="file-meta">Images larger than 1280px are auto-resized for fast GPU inference</div>
+          </div>
+
+          <div id="previewWrap" class="preview-wrap">
+            <img id="previewImg" alt="Selected preview" />
+            <div id="fileMeta" class="file-meta"></div>
+          </div>
+
+          <label for="modeSelect">2. Extraction Mode</label>
+          <select id="modeSelect" name="mode">
+            <option value="document">Document / Screenshot (Title, OCR Lines, Summary)</option>
+            <option value="invoice">Bill / Invoice (Items, Tax, Total + Math Audit)</option>
+          </select>
+
+          <label for="baseUrlInput">3. Ollama Server URL (Colab Tunnel or Local)</label>
+          <input type="text" id="baseUrlInput" placeholder="https://<your-tunnel>.trycloudflare.com" />
+
+          <label for="modelInput">4. Vision Model Tag</label>
+          <input type="text" id="modelInput" value="qwen2.5vl:7b" />
+
+          <button id="submitBtn" type="submit" class="primary">Extract Structured Data</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="status-bar">
+          <div>
+            <span id="statusPill" class="pill ok" style="display:none;"></span>
+            <span id="timerText" class="subtitle">Ready to extract</span>
+          </div>
+          <button id="copyBtn" class="copy-btn" type="button" style="display:none;">Copy JSON</button>
+        </div>
+
+        <div id="formattedOut"></div>
+        <pre id="rawJson">{ "hint": "Upload an image and click Extract Structured Data." }</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const previewWrap = document.getElementById("previewWrap");
+    const previewImg = document.getElementById("previewImg");
+    const fileMeta = document.getElementById("fileMeta");
+    const baseUrlInput = document.getElementById("baseUrlInput");
+    const modelInput = document.getElementById("modelInput");
+    const modeSelect = document.getElementById("modeSelect");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusPill = document.getElementById("statusPill");
+    const timerText = document.getElementById("timerText");
+    const formattedOut = document.getElementById("formattedOut");
+    const rawJson = document.getElementById("rawJson");
+    const copyBtn = document.getElementById("copyBtn");
+
+    let selectedFile = null;
+    let lastJsonText = "";
+
+    fetch("/api/config")
+      .then((r) => r.json())
+      .then((cfg) => {
+        if (cfg.base_url) baseUrlInput.value = cfg.base_url;
+        if (cfg.model) modelInput.value = cfg.model;
+      })
+      .catch(() => {});
+
+    function showPreview(file) {
+      selectedFile = file;
+      const url = URL.createObjectURL(file);
+      previewImg.src = url;
+      previewWrap.style.display = "block";
+      fileMeta.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files.length) showPreview(e.target.files[0]);
+    });
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        showPreview(e.dataTransfer.files[0]);
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!lastJsonText) return;
+      await navigator.clipboard.writeText(lastJsonText);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => (copyBtn.textContent = "Copy JSON"), 1500);
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderFormatted(data) {
+      const ex = data.extracted || {};
+      const audit = data.audit || {};
+      const warningsHtml = (audit.warnings || []).length
+        ? `<ul>${audit.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ul>`
+        : "";
+
+      if (data.mode === "invoice") {
+        const rows = (ex.line_items || [])
+          .map(
+            (it) =>
+              `<tr><td>${escapeHtml(it.description)}</td><td>${it.quantity}</td><td>${it.unit_price}</td><td>${it.line_total}</td></tr>`
+          )
+          .join("");
+        return `
+          <div class="summary-box">
+            <strong>${escapeHtml(ex.vendor_name)}</strong> &bull; ${escapeHtml(ex.invoice_number)} (${escapeHtml(ex.invoice_date)})<br/>
+            Subtotal: ${ex.subtotal} ${escapeHtml(ex.currency)} | Tax: ${ex.tax_amount} | <strong>Total: ${ex.total_amount} ${escapeHtml(ex.currency)}</strong>
+            ${warningsHtml}
+          </div>
+          ${rows ? `<table><thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>` : ""}
+        `;
+      }
+
+      return `
+        <div class="summary-box">
+          <strong>${escapeHtml(ex.title || "Document")}</strong> <em>(${escapeHtml(ex.document_type || "")} - ${escapeHtml(ex.detected_language || "")})</em>
+          <p style="margin:8px 0 0;">${escapeHtml(ex.concise_summary || "")}</p>
+          ${warningsHtml}
+        </div>
+      `;
+    }
+
+    document.getElementById("ocrForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!selectedFile) {
+        alert("Please select an image first.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Extracting via VLM...";
+      statusPill.style.display = "none";
+      formattedOut.innerHTML = "";
+      copyBtn.style.display = "none";
+
+      const started = performance.now();
+      const tick = setInterval(() => {
+        timerText.textContent = `Running on ${modelInput.value || "VLM"}... ${((performance.now() - started) / 1000).toFixed(1)}s`;
+      }, 200);
+
+      try {
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+        formData.append("mode", modeSelect.value);
+        formData.append("base_url", baseUrlInput.value.trim());
+        formData.append("model", modelInput.value.trim());
+
+        const resp = await fetch("/extract", { method: "POST", body: formData });
+        const payload = await resp.json();
+        const elapsed = ((performance.now() - started) / 1000).toFixed(2);
+
+        if (!resp.ok) {
+          statusPill.className = "pill err";
+          statusPill.textContent = `HTTP ${resp.status}`;
+          statusPill.style.display = "inline-block";
+          timerText.textContent = `Failed in ${elapsed}s`;
+          lastJsonText = JSON.stringify(payload, null, 2);
+          rawJson.textContent = lastJsonText;
+          copyBtn.style.display = "inline-block";
+          return;
+        }
+
+        const passed = payload.audit && payload.audit.passed;
+        statusPill.className = `pill ${passed ? "ok" : "warn"}`;
+        statusPill.textContent = passed ? "AUDIT PASS" : "AUDIT WARNINGS";
+        statusPill.style.display = "inline-block";
+        timerText.textContent = `Completed in ${elapsed}s`;
+
+        formattedOut.innerHTML = renderFormatted(payload);
+        lastJsonText = JSON.stringify(payload, null, 2);
+        rawJson.textContent = lastJsonText;
+        copyBtn.style.display = "inline-block";
+      } catch (err) {
+        statusPill.className = "pill err";
+        statusPill.textContent = "NETWORK ERROR";
+        statusPill.style.display = "inline-block";
+        timerText.textContent = err.message;
+      } finally {
+        clearInterval(tick);
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Extract Structured Data";
+      }
+    });
+  </script>
+</body>
+</html>

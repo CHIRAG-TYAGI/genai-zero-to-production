@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment & Secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Personal & Scratch
+.agents/
+personal/
+private/
+scratch/
+*.personal.md
+*.local.*
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
