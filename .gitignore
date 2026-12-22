@@ -9,8 +9,16 @@ env/
 # Environment & Secrets
 .env
 .env.*
+!.env.example
 *.key
 *.pem
+
+# Vector DB, Logs & Uploaded Docs
+qdrant_data/
+logs/
+*.log
+03-rag-and-embeddings/docs/*
+!03-rag-and-embeddings/docs/sample_architecture.md
 
 # Personal & Scratch
 .agents/

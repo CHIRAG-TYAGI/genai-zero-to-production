@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Production Agentic RAG — PDF Upload &amp; Testing UI</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">RAG</div>
+        <div>
+          <h1>Agentic RAG</h1>
+          <p class="subtitle">Hybrid Qdrant + MCP + GPU</p>
+        </div>
+      </div>
+
+      <section class="status-card" id="statusCard">
+        <div class="status-row">
+          <span class="dot dot-warn" id="remoteDot"></span>
+          <span id="remoteStatusText">Checking GPU server...</span>
+        </div>
+        <div class="status-meta" id="statusMeta">Loading local Qdrant stats...</div>
+      </section>
+
+      <section class="upload-section">
+        <div class="section-header">
+          <span>Upload Documents</span>
+          <span class="tag">.pdf .md .txt</span>
+        </div>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload documents">
+          <input type="file" id="fileInput" accept=".pdf,.md,.txt" multiple hidden />
+          <div class="drop-icon">+</div>
+          <div class="drop-title">Drop PDF / MD / TXT here</div>
+          <div class="drop-hint">or click to browse (max 50 MB)</div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="forceReindex" />
+          <span>Force re-index unchanged files</span>
+        </label>
+        <div class="upload-actions">
+          <button class="btn btn-secondary" id="reindexBtn" type="button">Re-index Docs Folder</button>
+        </div>
+        <div class="upload-status" id="uploadStatus"></div>
+      </section>
+
+      <section class="docs-section">
+        <div class="section-header">
+          <span>Indexed Knowledge Base</span>
+          <span class="tag" id="chunksBadge">0 chunks</span>
+        </div>
+        <div class="docs-list" id="docsList">
+          <div class="empty-docs">No documents indexed yet.</div>
+        </div>
+      </section>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-primary full-width" id="newChatBtn" type="button">+ New Chat</button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Workspace -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <div>
+          <h2>Interactive RAG Testing Workspace</h2>
+          <p class="header-sub">Upload PDFs on the left, then ask grounded questions with live MCP tool tracing.</p>
+        </div>
+        <div class="header-pills">
+          <span class="pill" id="modelPill">Model: qwen3:8b</span>
+          <span class="pill">Hybrid RRF + Rerank</span>
+          <a class="pill pill-btn" href="/flow" style="text-decoration:none;">Flow Map</a>
+          <button class="pill pill-btn" id="toggleLogsBtn" type="button">
+            <span class="dot dot-ok"></span>
+            Live Logs (<span id="logsCount">0</span>)
+          </button>
+        </div>
+      </header>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="welcome-card" id="welcomeCard">
+          <h3>Ready to test your documents</h3>
+          <p>Upload any PDF, Markdown, or text file on the left. Every query runs through Qdrant Hybrid RRF, neural reranking, and MCP tool calling.</p>
+          <div class="starter-grid">
+            <button class="starter-btn" type="button" data-prompt="List all indexed documents in the knowledge base.">
+              List indexed documents
+            </button>
+            <button class="starter-btn" type="button" data-prompt="How does reranking and RRF work in the reference architecture?">
+              How does RRF &amp; reranking work?
+            </button>
+            <button class="starter-btn" type="button" data-prompt="Summarize the key points from my uploaded PDF with page citations.">
+              Summarize my uploaded PDF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <form class="chat-input-bar" id="chatForm">
+        <textarea
+          id="chatInput"
+          rows="1"
+          placeholder="Ask a question about your uploaded PDFs or docs... (Enter to send, Shift+Enter for new line)"
+        ></textarea>
+        <button class="btn btn-primary send-btn" id="sendBtn" type="submit">Send</button>
+      </form>
+
+      <!-- Live Running Logs Console -->
+      <section class="logs-panel" id="logsPanel">
+        <div class="logs-toolbar">
+          <div class="logs-title">
+            <span class="dot dot-ok"></span>
+            <strong>Live Running Logs</strong>
+            <span class="logs-file-hint">logs/rag_app.log</span>
+          </div>
+          <div class="logs-controls">
+            <select id="logFilter" aria-label="Filter logs">
+              <option value="all">All</option>
+              <option value="tools">MCP &amp; LLM</option>
+              <option value="ingest">Upload &amp; Ingest</option>
+              <option value="error">Errors Only</option>
+            </select>
+            <button class="doc-btn" id="clearLogsBtn" type="button">Clear</button>
+            <button class="doc-btn" id="collapseLogsBtn" type="button">Hide</button>
+          </div>
+        </div>
+        <div class="logs-body" id="logsBody"></div>
+      </section>
+    </main>
+
+    <!-- Right Citation Source Drawer -->
+    <aside class="source-drawer hidden" id="sourceDrawer">
+      <div class="drawer-header">
+        <div>
+          <h3 id="drawerTitle">Source Passage</h3>
+          <p class="subtitle" id="drawerMeta"></p>
+        </div>
+        <button class="btn-icon" id="closeDrawerBtn" type="button" aria-label="Close source drawer">&times;</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>

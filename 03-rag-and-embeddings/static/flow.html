@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d14">
+  <title>RAG Flow · System Architecture</title>
+  <link rel="stylesheet" href="/static/flow.css">
+  <script src="/static/flow.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/flow" aria-label="RAG Flow home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span><strong>RAG FLOW</strong><small>PRODUCTION SYSTEM MAP</small></span>
+      </a>
+      <div class="topbar-status"><span class="live-dot"></span> LOCAL ARCHITECTURE <span class="status-divider"></span> OFFLINE READY</div>
+      <a class="repo-link" href="/" style="text-decoration:none;color:inherit;">← BACK TO RAG APP</a>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> PRODUCTION AGENTIC RAG <span class="version-chip">HYBRID · MCP · GPU</span></div>
+          <h1>Every signal has a <span>path.</span></h1>
+          <p>Explore how documents become grounded, cited answers — from local files to remote inference and back.</p>
+        </div>
+        <div class="intro-stat"><span class="stat-orbit">⌁</span><div><strong>15</strong><small>PIPELINE STAGES</small></div><div class="intro-stat-rule"></div><div><strong>03</strong><small>EXECUTION ZONES</small></div></div>
+      </section>
+
+      <section class="workspace" aria-label="Interactive system architecture">
+        <div class="toolbar">
+          <div class="flow-tabs" role="tablist" aria-label="Choose architecture view">
+            <button class="flow-tab active" role="tab" aria-selected="true" data-flow="all"><span class="tab-glyph">◈</span> Full Architecture</button>
+            <button class="flow-tab" role="tab" aria-selected="false" data-flow="ingestion"><span class="tab-glyph">⇣</span> Ingestion Flow</button>
+            <button class="flow-tab" role="tab" aria-selected="false" data-flow="query"><span class="tab-glyph">⌕</span> Query + MCP Flow</button>
+          </div>
+          <div class="canvas-tools">
+            <span class="zoom-readout" id="zoomReadout">100%</span>
+            <button class="icon-button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+            <button class="icon-button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+            <span class="tool-divider"></span>
+            <button class="fit-button" id="fitView"><span aria-hidden="true">⛶</span> Fit to screen</button>
+            <button class="icon-button reset-button" id="resetView" aria-label="Reset view" title="Reset view">↺</button>
+          </div>
+        </div>
+
+        <div class="canvas-layout">
+          <div class="diagram-wrap" id="diagramWrap">
+            <div class="canvas-hint"><span class="mouse-icon">⌖</span> DRAG TO PAN <span>·</span> SCROLL TO ZOOM</div>
+            <svg id="flowSvg" viewBox="0 0 2060 1430" role="img" aria-label="Interactive graph of document ingestion and agentic RAG query flows">
+              <defs>
+                <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+                  <circle cx="1" cy="1" r="1" fill="#263244" opacity=".58"></circle>
+                </pattern>
+                <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M0,0 L9,4.5 L0,9 Z" fill="#72839a"></path>
+                </marker>
+                <marker id="arrow-active" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+                  <path d="M0,0 L9,4.5 L0,9 Z" fill="#70e6be"></path>
+                </marker>
+                <filter id="nodeGlow" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="7" result="blur"></feGaussianBlur>
+                  <feComposite in="SourceGraphic" in2="blur" operator="over"></feComposite>
+                </filter>
+              </defs>
+              <g id="scene">
+                <rect class="canvas-grid" x="0" y="0" width="2060" height="1430" fill="url(#grid)"></rect>
+                <g id="lanes"></g>
+                <g id="sectionLabels"></g>
+                <g id="edges"></g>
+                <g id="nodes"></g>
+                <g id="packets"></g>
+              </g>
+            </svg>
+            <div class="canvas-legend">
+              <span><i class="legend-dot local"></i> LOCAL PC <small>CPU · DISK</small></span>
+              <span><i class="legend-dot protocol"></i> MCP BOUNDARY <small>STDIO</small></span>
+              <span><i class="legend-dot remote"></i> REMOTE GPU <small>T4 / L4</small></span>
+            </div>
+          </div>
+
+          <aside class="inspector" id="inspector" aria-label="Node inspector">
+            <div class="inspector-top">
+              <div><span class="panel-kicker">NODE INSPECTOR</span><span class="inspector-index" id="inspectorIndex">SELECT A NODE</span></div>
+              <button class="icon-button inspector-close" id="closeInspector" aria-label="Clear selected node" title="Clear selection">×</button>
+            </div>
+            <div id="inspectorContent" class="inspector-content">
+              <div class="inspector-empty">
+                <div class="empty-crosshair"><span></span><i></i><b></b></div>
+                <strong>Trace the system.</strong>
+                <p>Select any node to inspect its implementation, hardware placement, model specs and sample payload.</p>
+                <div class="empty-shortcut"><span>TIP</span> Click a node on the canvas</div>
+              </div>
+            </div>
+            <div class="inspector-foot"><span class="tiny-shield">◇</span> Paths are repository-relative. No secrets or personal paths.</div>
+          </aside>
+        </div>
+
+        <section class="sim-panel" aria-label="Flow simulation and trace replay">
+          <div class="sim-head">
+            <div class="sim-title"><span class="play-orbit">▶</span><div><strong>SIMULATE FLOW</strong><small id="simSubtitle">Step through the production request lifecycle</small></div></div>
+            <div class="sim-controls">
+              <button class="sim-button primary" id="playBtn"><span id="playGlyph">▶</span><span id="playLabel">Play</span></button>
+              <button class="sim-button" id="stepBtn"><span aria-hidden="true">▷|</span> Step</button>
+              <button class="sim-button" id="resetSim">Reset</button>
+              <label class="speed-control">SPEED
+                <select id="speedSelect" aria-label="Simulation speed">
+                  <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="sim-body">
+            <div class="step-track" id="stepTrack"><span class="track-fill" id="trackFill"></span><span class="step-marker" id="stepMarker"></span></div>
+            <div class="step-status"><span id="stepCount">READY · 0 / 0</span><span class="trace-state" id="traceState"><i></i> SIMULATION</span></div>
+            <div class="sim-readout">
+              <div class="narration"><span class="readout-label">NARRATION</span><p id="narration">Choose a flow tab, then press Play or Step to follow the data.</p></div>
+              <div class="payload-preview"><span class="readout-label">MOCK PAYLOAD <button id="copyPayload" class="copy-button" type="button">COPY</button></span><pre id="payloadPreview">{ "status": "idle", "mode": "architecture" }</pre></div>
+            </div>
+          </div>
+          <div class="trace-panel">
+            <div class="trace-panel-title"><span class="trace-icon">{ }</span><div><strong>TRACE REPLAY</strong><small>Paste a JSON event trace to animate actual stage timings and payloads.</small></div></div>
+            <textarea id="traceInput" spellcheck="false" aria-label="JSON trace input" placeholder='{ "events": [{ "node": "query-retrieve", "duration_ms": 42, "query": "..." }] }'></textarea>
+            <div class="trace-actions">
+              <button class="sim-button trace-primary" id="replayTrace">Replay trace</button>
+              <button class="text-button" id="loadExample">Load example</button>
+              <span class="trace-note">Use the <a href="/" style="color:#70e6be;">RAG App</a> to run live queries and inspect chunking &amp; rerank traces.</span>
+            </div>
+            <div class="trace-error" id="traceError" role="alert" hidden></div>
+          </div>
+        </section>
+      </section>
+      <footer class="page-footer"><span>PRODUCTION AGENTIC RAG <i>·</i> ARCHITECTURE EXPLORER</span><span>LOCAL-FIRST <i>·</i> NO TELEMETRY <i>·</i> NO BUILD STEP</span></footer>
+    </main>
+  </div>
+</body>
+</html>

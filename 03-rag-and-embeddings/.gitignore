@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment & Secrets (Never Commit!)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Vector DB, Caches & Local Data
+qdrant_data/
+logs/
+*.log
+.cache/
+*.db
+*.sqlite
+
+# User-uploaded knowledge base files (never commit personal PDFs/docs!)
+docs/*
+!docs/sample_architecture.md
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Personal Notes & Local Scratch
+personal/
+private/
+scratch/
+*.local.*

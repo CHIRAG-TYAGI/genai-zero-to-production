@@ -12,7 +12,7 @@ A hands-on learning workspace for building **practical, self-hosted & API-backed
 | :--- | :--- | :--- | :--- |
 | **01** | [`01-vision-ocr-pipeline/`](./01-vision-ocr-pipeline/) | **Version 1 (Non-Agentic):** Image → `qwen2.5vl:7b` JSON → Pydantic + Deterministic Math Guardrail *(Invoice & General Document modes)* | **Ready** |
 | **02** | `02-tts-voice-pipeline/` | Open-source Hindi/English TTS (`Kokoro-82M`, `Indic Parler-TTS`, `Qwen3-TTS`) | Planned |
-| **03** | `03-rag-and-embeddings/` | Zero-hallucination Vector RAG (`nomic-embed-text` + FAISS/Chroma) | Planned |
+| **03** | [`03-rag-and-embeddings/`](./03-rag-and-embeddings/) | **Production Agentic RAG:** Hybrid Qdrant (Dense + Sparse BM25 + RRF) → Neural Reranker → Official `mcp` 2.x Tools → FastAPI Web UI, Live Logs & Flow Visualizer (`/flow`), backed by Free Kaggle `T4 x2` / Colab / Modal GPU | **Ready** |
 | **04** | `04-voice-to-voice-assistant/` | `faster-whisper` STT → LLM → TTS | Planned |
 | **05** | `05-lora-finetuning-unsloth/` | Custom 4-bit QLoRA fine-tuning on Colab T4 → GGUF/Ollama | Planned |
 
