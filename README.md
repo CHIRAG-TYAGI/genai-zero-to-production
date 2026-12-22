@@ -1,6 +1,9 @@
 # GenAI: Zero to Production
 
-A hands-on learning workspace for building **practical, self-hosted & API-backed Generative AI pipelines**—covering Vision OCR, Text-to-Speech, RAG, Fine-Tuning, and Creative Media—before graduating to autonomous agentic systems.
+[![CI](https://github.com/CHIRAG-TYAGI/genai-zero-to-production/actions/workflows/ci.yml/badge.svg)](https://github.com/CHIRAG-TYAGI/genai-zero-to-production/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
+A hands-on engineering repository for building **practical, self-hosted & API-backed Generative AI pipelines**—covering Vision OCR, Hybrid Agentic RAG, Text-to-Speech, Fine-Tuning, and Creative Media.
 
 > **Companion Track:** Pairs with `ai-agents-zero-to-architect` (Agentic Workflows & Multi-Agent Orchestration). Here we master the **GenAI building blocks** cleanly—starting with reliable **non-agentic pipelines** and deterministic guardrails.
 
@@ -18,10 +21,9 @@ A hands-on learning workspace for building **practical, self-hosted & API-backed
 
 ---
 
-## Study Notes & Workspace Skill
+## Study Notes
 
 - **Master Notes:** [`genai-mastery-notes.md`](./genai-mastery-notes.md)
-- **Workspace Skill:** [`.agents/skills/genai-learning-architect/SKILL.md`](./.agents/skills/genai-learning-architect/SKILL.md)
 
 ---
 
